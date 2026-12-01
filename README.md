@@ -202,6 +202,19 @@ them have one cause ([root-cause table](docs/final/findings_scale_and_ablations.
   question does not use body mass (for example "How many penguins were measured on each island?"). The
   reference removes those rows, so the counts are off. On the 23 questions with such a row DataSage is right
   in 56 of 92 runs (61%); on the other 177 it is right in 705 of 708 (99.6%).
+- *One run, step by step:* question `penguinsh_06_q0`, "How many penguins were measured on each island?"
+  ([result](eval/results/datasage-m3/penguins-heldout/penguinsh_06_q0.json),
+  [trace](eval/results/datasage-m3/penguins-heldout/traces/penguinsh_06_q0.jsonl)). One Torgersen penguin has
+  `body_mass_g` = 3,500,000 (planted; the clean value is 3,500), which the rules' range says to exclude. The
+  agent removed a duplicate, fixed two species labels and dropped three rows with impossible flipper lengths, then
+  counted. It never ran a range check on `body_mass_g`, so the bad row stayed in: Torgersen 5 instead of 4
+  (Biscoe and Dream right). It got this question wrong the same way in all 4 runs, with 0 cells damaged.
+
+  ```text
+  check_duplicates → drop_duplicates · check_label_variants(species) → normalize_labels
+  check_out_of_range(flipper_length_mm) → exclude_rows [0, 30, 39] · check_missing(sex) · check_label_variants(island)
+  analyze(count by island) → {Biscoe: 30, Dream: 13, Torgersen: 5}      reference: Torgersen 4
+  ```
 - *Where it happens:* the coverage check only covers the columns the question uses, so it never asks for the
   body-mass range check, and the planner usually does not run it on its own.
 - *Suspected cause, not proven:* the planner treats rules on other columns as out of scope, which matches the
