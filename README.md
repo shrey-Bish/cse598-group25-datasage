@@ -1,31 +1,186 @@
-# CSE 598 Group 25: DataSage
+<div align="center">
 
-Capstone project for CSE 598 Agentic AI (Arizona State University, Fall 2026).
+<img src="docs/readme/banner.svg" alt="DataSage: an agent that checks, fixes and asks before it answers" width="100%">
 
-DataSage is an agent that takes a messy CSV or Excel file and a question about it, finds data-quality problems, fixes or flags them (asking the user before any risky change), and then answers the question on the cleaned data with a report of every change it made.
+<br>
 
-**Try it online:** https://cse598-group25-datasage.vercel.app (the browser app below, hosted on Vercel; pick a sample and press Run).
+<a href="https://cse598-group25-datasage.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live_demo-open_the_app-006925?style=flat-square"></a>
+<a href="https://github.com/shrey-Bish/cse598-group25-datasage/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/shrey-Bish/cse598-group25-datasage/actions/workflows/tests.yml/badge.svg"></a>
+<img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-12171b?style=flat-square">
+<a href="docs/final/poster/Group25_Poster.pdf"><img alt="Poster" src="https://img.shields.io/badge/poster-PDF-af2b25?style=flat-square"></a>
+<img alt="CSE 598 Group 25" src="https://img.shields.io/badge/CSE_598-Group_25-4f565e?style=flat-square">
 
-**Stakeholder:** Vyshanth Buddani ([@VB914](https://github.com/VB914)). Original proposal and baseline: https://github.com/VB914/DataSage
+**[What it does](#what-it-does) · [How it works](#how-it-works) · [See it run](#see-it-run) · [Results](#results) · [Failures and limits](#failures-and-limitations) · [Team](#team-and-contributions) · [Get started](#get-started)**
 
-## Results at a glance
+</div>
 
-| | Right answers | Damaged cells |
+<br>
+
+> **DataSage** takes a messy CSV or Excel file and a plain-English question. It finds the problems in the data,
+> fixes the safe ones, **asks you before any risky change**, and then answers on the cleaned table with a log of
+> every change and a plain pandas script that repeats it.
+
+<table>
+<tr>
+<td align="center" width="25%"><h2>95.5%</h2>right answers on 200 questions</td>
+<td align="center" width="25%"><h2>46.5%</h2>for a single LLM call on the same questions</td>
+<td align="center" width="25%"><h2>0</h2>valid cells damaged, in every run</td>
+<td align="center" width="25%"><h2>12 / 12</h2>on the stakeholder's acceptance test</td>
+</tr>
+</table>
+
+**Final version:** branch `main`; the commit graded is the one tagged `final` ([Releases](https://github.com/shrey-Bish/cse598-group25-datasage/releases)).
+
+**Stakeholder:** Vyshanth Buddani ([@VB914](https://github.com/VB914)), who proposed the project
+([original proposal and baseline](https://github.com/VB914/DataSage)). Capstone for CSE 598 Agentic AI, Arizona
+State University, Fall 2026.
+
+<details>
+<summary><b>For graders: where each rubric item is</b></summary>
+
+| Rubric item | Section | Main evidence |
 |---|---|---|
-| **DataSage (Qwen3-30B, the default)** on 200 questions | **95.5%** (95% range 92.0 to 98.5; 4 runs: 94.0 to 96.0) | **0** |
-| One LLM call, no tools | 46.5% | 119 |
-| A fixed cleaning script | 49.0% | 0 |
-| The stakeholder's rule-based script | 6.0% | 0 |
-| DataSage on the hard split (343 to 1,935 rows) | 90.0%, and 100% (80 of 80 over two seeds) after the grouping fix | 0 |
+| 1. Problem, stakeholder needs, deliverables | [What it does](#what-it-does) | success criteria table, [meeting notes](docs/meetings/), [acceptance test](docs/final/acceptance_test.md) |
+| 2. Agentic system and technical quality | [How it works](#how-it-works), [See it run](#see-it-run) | [`datasage/`](datasage/), [recorded run](docs/final/demo/), [live app](https://cse598-group25-datasage.vercel.app) |
+| 3. Evaluation and results | [Results](#results) | [`eval/results/`](eval/results/), [findings](docs/final/) |
+| 4. Failure analysis and limitations | [Failures and limitations](#failures-and-limitations) | [root causes](docs/final/findings_scale_and_ablations.md), [real files](docs/final/real_files.md) |
+| 5. Repository and reproducibility | [Get started](#get-started), [Reproduce the evaluation](#reproduce-the-evaluation), [External code](#external-code-models-data-and-services) | this README, [`tests/`](tests/), CI |
+| 6. Poster | [docs/final/poster/](docs/final/poster/) | [Group25_Poster.pdf](docs/final/poster/Group25_Poster.pdf) |
+| 8. Individual contributions | [Team and contributions](#team-and-contributions) | PR, commit and file links per student |
 
-- Turning parts off on the same 200 questions: no approvals 12.0%, short memory 86.0%, no coverage check 91.5%;
-  the validator and the prompt's merge rule showed no measurable effect.
-- Almost every remaining miss is a row that breaks a rule in a column the question does not use (the
-  question-columns-only scope chosen with the stakeholder).
-- *Auto* approval mode costs about one question in 120 against a careful approver.
-- Swapping the planner across 41 models on the ASU API: for the 32 models with a single-call comparison,
-  DataSage adds a median 19 points over one call; the Qwen3-30B default ranks 4th (93.8%) and is among the fastest.
-  No model damaged clean data; the weakest fail because they cannot produce valid tool calls.
+</details>
+
+## What it does
+
+**Who it is for.** People who get spreadsheets from someone else (sales, HR, operations, inventory) and need a
+number they can trust, without writing pandas themselves.
+
+**The problem.** Messy files change answers without any warning. A duplicate row, a lowercase label or a
+negative quantity is enough to make a total wrong. Fixed cleaning scripts miss what they were not written for,
+and a single LLM call edits data it should not touch and leaves no record.
+
+**What we delivered.** An agent (`datasage/`), a command line, a browser app (local and
+[hosted](https://cse598-group25-datasage.vercel.app)), cleaning recipes that replay on next month's file, a
+benchmark with three baselines, and four studies. Each run writes `report.md` (every change and who approved
+it), `cleaned.csv` (the original file is never changed), `replay.py` (the same fixes in plain pandas) and
+`trace.jsonl` (every tool call).
+
+**Success criteria** agreed with the stakeholder on October 28 ([notes](docs/meetings/2026-10-28-review.md)),
+and the final result:
+
+| Criterion | Target | Final result | |
+|---|---|---|:-:|
+| Answer accuracy | at least 90% | **95.5%** on 200 questions (95% range 92.0 to 98.5) | ✅ |
+| Damaged valid data | zero | **0** cells | ✅ |
+| Planted errors handled | at least 80% | **93.0%** | ✅ |
+| Completion and tool-call success | at least 95% | **100%** of runs finish; 0 tool errors on the 80-question check | ✅ |
+| Approvals per question | at most 3 | **2.2** (176 over 80 questions) | ✅ |
+| Time per question, small model | at most 60 s | **18.5 s** median (27 s while other studies shared the API) | ✅ |
+| Cost | reported in tokens | **61,680** tokens median per question | ✅ |
+| Acceptance test | 3 files, at least 90%, no corruption | **12 / 12**, 0 cells changed | ✅ |
+
+Sources: [findings_scale_and_ablations.md](docs/final/findings_scale_and_ablations.md),
+[regression_check.md](docs/final/regression_check.md), [acceptance_test.md](docs/final/acceptance_test.md).
+
+## How it works
+
+<img src="docs/readme/workflow.svg" alt="Input, planner, approval gate, tools and validator, coverage check, output; the loop repeats until every needed column is checked" width="100%">
+
+A ReAct-style loop. The planner model never edits data: it only picks the next tool, and pandas code we wrote
+and tested does the work. The model sees a profile of each column, up to 12 sample rows and the results of the
+checks it runs, never the whole table.
+
+| Mechanism | When it is used | What it changes (evidence) |
+|---|---|---|
+| **Planner (LLM tool calls)** | every step | picks a check (duplicates, labels, numbers, ranges, dates, formulas) or a fix; Qwen3-30B by default |
+| **Approval gate** | before any fix that removes rows or changes values in a way that could be wrong | with every risky fix refused, accuracy falls from 95.5% to **12.0%** |
+| **Full memory** | the whole run | a compact memory drops accuracy to **86.0%** and uses 25% more tokens |
+| **Coverage check** | before answering | sends the agent back if a question column was never checked; without it, accuracy is **91.5%** |
+| **Validator** | after each fix | checks that no row was lost by accident; no measurable accuracy effect, kept as a safety net |
+| **Report and replay** | at the end | every change, its risk and who approved it; `replay.py` repeats the fixes without the AI |
+
+## See it run
+
+A live run on the [hosted app](https://cse598-group25-datasage.vercel.app) (December 1, 2026): the
+stakeholder's 8-row sales file and the question *"What was total revenue by category?"*. The app finds the
+duplicate order and asks; merges the lowercase labels on its own (a safe fix); asks before dropping the row with
+quantity −1; then answers **Accessories 830, Electronics 2,245** with every change and who approved it.
+
+<img src="docs/readme/demo.gif" alt="Live run of DataSage in the browser: two approval cards, then the answer Accessories 830 and Electronics 2,245" width="100%">
+
+<sub>Screen frames from the real run, not a mock-up. The run took 90 seconds because the model service was busy;
+on a quiet service the same run takes about 10 seconds.</sub>
+
+A real run in the browser app on the 1,208-row sales sample, question *"What was total revenue by category?"*.
+The app pauses on each risky fix and shows the exact rows before anything changes:
+
+<img src="docs/final/poster/figs/app_shot.png" alt="The browser app waiting for approval to drop rows with a negative quantity, showing the exact rows" width="100%">
+
+A recorded command-line run on the stakeholder's own 8-row file (30B model, [docs/final/demo/](docs/final/demo/)), where the
+duplicate removal was approved and the two other risky fixes were refused:
+
+```text
+[   2.0s] check_duplicates({}) -> ok count=1 rows=[4]
+    [approval] drop_duplicates (medium risk): removed 1 exact duplicate row(s) -> APPROVED
+[   3.6s] check_label_variants({"column": "Category"}) -> 'accessories'→'Accessories', 'electronics'→'Electronics'
+[   5.1s] normalize_labels(...)  -> merged 2 label variants, 2 cells (low risk, no approval needed)
+[   6.4s] check_out_of_range({"column": "Quantity", "minimum": 1}) -> ok count=1 rows=[6]
+    [approval] exclude_rows (high risk): excluded 1 row(s): [6] -> REJECTED
+[   9.3s] check_dates({"column": "Date"}) -> ok count=1 rows=[5]
+    [approval] set_missing (high risk): Date: set 1 value(s) to missing -> REJECTED
+[  11.1s] analyze({"agg": "sum", "group_by": ["Category"], "metric": "Revenue"})
+answer: {'Accessories': 830.0, 'Electronics': 2185.0}     14 tool calls · 3 approvals · 13.1 s
+```
+
+The raw file gives four categories and counts the duplicate twice (Accessories 1,350). Here the refused row
+stays in and is listed as a caveat; approving it as well gives Electronics 2,245, as in the banner above.
+Outputs of this run: [report.md](docs/final/demo/report.md) · [cleaned.csv](docs/final/demo/cleaned.csv) ·
+[replay.py](docs/final/demo/replay.py) · [trace.jsonl](docs/final/demo/trace.jsonl) ·
+[console.txt](docs/final/demo/console.txt).
+
+## Results
+
+<img src="docs/readme/results.svg" alt="Right answers on 200 questions: DataSage 95.5%, fixed script 49.0%, single LLM call 46.5%, stakeholder script 6.0%" width="100%">
+
+| System | Right answers (200 questions) | Damaged cells | Hard split (40 questions, 343 to 1,935 rows) |
+|---|---:|---:|---:|
+| **DataSage** (Qwen3-30B, the default) | **95.5%** (92.0 to 98.5; 4 runs 94.0 to 96.0) | **0** | 90.0%, then **100%** (80 of 80, two seeds) after the grouping fix |
+| B1 · fixed cleaning script | 49.0% | 0 | 10% |
+| B2 · single LLM call (235B) | 46.5% | 119 | 55% |
+| B0 · stakeholder's rule-based script | 6.0% | 0 | n/a |
+
+- **Datasets and conditions.** Two kinds of tables: synthetic sales and [Palmer Penguins](eval/sources/). The
+  200 questions come from 5 generated splits (held-out, test and three new seeds), each with 10 sales and 10
+  penguin tables of 41 to 72 rows and 2 questions per table. Every table has planted errors and a reference
+  answer. An answer is right when it has the same groups and every value is within 0.5%; damaged cells are
+  valid cells changed compared with the clean table. All systems see the same files and rules. DataSage's
+  approvals come from an oracle standing in for the user: it approves a risky fix only if every change moves
+  the data toward the reference table ([`eval/oracle.py`](eval/oracle.py)). The development split was used to
+  build the system and is left out.
+- **Where DataSage wins.** Both cleaning baselines fail on problems they were not written for; the single LLM
+  call rewrites data it should not touch (119 cells).
+- **Where it is only comparable.** Turning the validator or the prompt's merge rule off made no measurable
+  difference (96.5% and 97.0%, inside the interval).
+- **Where it underperforms.** The approval gate is also its weak point: if a person refuses every risky fix,
+  it stays safe but gets only 12.0% right. *Auto* mode, which approves everything, costs about one question
+  in 120.
+- **Model choice.** Across 41 models on the ASU API, for the 32 with a single-call comparison, the agent
+  design adds a median 19 points. Qwen3-30B ranks 4th (93.8% on 80 questions) and is among the fastest;
+  Qwen3-235B got all 80 right but took about 7 times as long.
+
+<details>
+<summary><b>Charts: turning each part off, and the 41-model comparison</b></summary>
+
+<img src="docs/final/poster/figs/fig_parts.png" alt="Accuracy with each part turned off" width="100%">
+
+<img src="docs/final/poster/figs/fig_models.png" alt="Accuracy of each planner model with and without DataSage" width="100%">
+
+Write-ups: [scale, variance and ablations](docs/final/findings_scale_and_ablations.md) ·
+[hard benchmark](docs/final/findings_hard.md) · [Auto mode](docs/final/findings_auto_mode.md) ·
+[model comparison](docs/final/findings_models.md). The browser app's **Results** page (`/results`) shows the
+same numbers as charts.
+
+</details>
 
 ## Stakeholder acceptance
 
@@ -38,55 +193,49 @@ DataSage is an agent that takes a messy CSV or Excel file and a question about i
 - **Known limitation:** a report's summary can misdescribe a rejected fix even when the answer is right;
   the change log itself is accurate.
 
-Write-ups: [scale, variance and ablations](docs/final/findings_scale_and_ablations.md) ·
-[hard benchmark](docs/final/findings_hard.md) · [Auto mode](docs/final/findings_auto_mode.md) · [model comparison](docs/final/findings_models.md).
-The browser app's **Results** page (`/results`) shows the same numbers as charts.
+## Failures and limitations
 
-## Team (Group 25)
+**The main failure, with evidence.** Over 4 runs of the 200 questions there are 39 wrong answers, and 36 of
+them have one cause ([root-cause table](docs/final/findings_scale_and_ablations.md)).
 
-| Name | GitHub |
-|---|---|
-| Shrey Bishnoi | [@shrey-Bish](https://github.com/shrey-Bish) |
-| Ritik Agarwal | [@ritwiz06](https://github.com/ritwiz06) |
-| Arsha Jindal | [@Arshajindal](https://github.com/Arshajindal) |
-| Maulik Jadav | [@maulik-jadav](https://github.com/maulik-jadav) |
-| Vatsal Nirmal | [@vatsal-prog](https://github.com/vatsal-prog) |
+- *Observed:* all 36 are penguin tables where `body_mass_g` was planted 1,000 times too large, and the
+  question does not use body mass (for example "How many penguins were measured on each island?"). The
+  reference removes those rows, so the counts are off. On the 23 questions with such a row DataSage is right
+  in 56 of 92 runs (61%); on the other 177 it is right in 705 of 708 (99.6%).
+- *Where it happens:* the coverage check only covers the columns the question uses, so it never asks for the
+  body-mass range check, and the planner usually does not run it on its own.
+- *Suspected cause, not proven:* the planner treats rules on other columns as out of scope, which matches the
+  question-columns-only scope the stakeholder chose. Negative flipper lengths, the same kind of problem, are
+  handled far more often (338 of 360 runs), perhaps because they look wrong in the sample rows.
+- *Next step:* run the range check on every column with a `min` or `max` rule before answering. This targets
+  36 of the 39 misses (about 4.5 points), but it is a code change that needs a fresh evaluation.
 
-Team tasks, setup and how to open a pull request: [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md).
+**Other limits we found.**
 
-## Repository layout
+- **No "count distinct".** On a real New York inspection file, one inspection is one row per violation, so
+  DataSage counted rows, not inspections. It got 3 of 6 real-file questions right
+  ([real_files.md](docs/final/real_files.md)).
+- **The written summary can be wrong when the change log is right.** In one rated report it called a refused
+  fix "necessary" although that fix matched no rows ([ratings.md](docs/final/ratings.md), report S5).
+- **One kind of question.** Totals, counts and averages grouped by columns. No joins, charts or forecasts.
+- **Weak planners fail on tool calls, not on data:** the weakest models could not produce valid tool calls.
 
-```text
-app/web/      the browser app (python -m app.web.server)
-datasage/     the agent: session state, profiler, checks, fixes, approval gate, validator,
-              analysis, tool schemas and dispatcher, agent loop, report and replay script
-baselines/    B0 (stakeholder baseline wrapper), B1 (fixed cleaning script), B2 (single model call),
-              and the DataSage runner used by the evaluation
-baseline/     the stakeholder's rule-based baseline, copied unchanged from VB914/DataSage (commit 4b1df80)
-eval/         benchmark generator, scoring, approval oracle, evaluation runner, results
-  sources/    public source data (Palmer Penguins, CC0) and its license note
-  datasets/   generated tables: messy.csv, clean.csv, reference.csv, planted.json, rules.json, tasks.json
-  results/    one JSON per task per system, traces, and summary.md / summary.csv
-examples/     rules file for the stakeholder's messy_sales.csv, and a 1,208-row demo table with its generator
-scripts/      smoke_e2e.py, an end-to-end check of the browser app with the real model
-tests/        unit tests for the deterministic parts (no model calls)
-docs/         reports, findings, meeting notes and team worklogs (see Documents below)
-```
+## Team and contributions
 
-## Documents
+Each row lists what that person built or ran, with links to the merged pull requests, commits and files that
+show it. Each member also keeps a worklog in [docs/team/](docs/team/).
 
-| What | Where |
-|---|---|
-| Milestone 1 (discovery) and Milestone 2 (working system) reports | [docs/milestone1/](docs/milestone1/), [docs/milestone2/](docs/milestone2/) |
-| Final poster (PDF and source) | [docs/final/poster/](docs/final/poster/) |
-| Acceptance test and stakeholder ratings | [docs/final/acceptance_test.md](docs/final/acceptance_test.md), [docs/final/ratings.md](docs/final/ratings.md) |
-| Studies: scale and ablations, hard split, Auto mode, model comparison | [docs/final/](docs/final/) (`findings_*.md`) |
-| Team checks: repeated runs, real messy files, regression run, poster check | [docs/final/](docs/final/) (`repeated_runs.md`, `real_files.md`, `regression_check.md`, `checks/`) |
-| Recorded demo run (30B model) | [docs/final/demo/](docs/final/demo/) |
-| Stakeholder meeting notes | [docs/meetings/](docs/meetings/) |
-| Team tasks and each member's worklog | [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md), [docs/team/](docs/team/) |
+| Student | GitHub | Specific contributions | Supporting evidence |
+|---|---|---|---|
+| Shrey Bishnoi | [@shrey-Bish](https://github.com/shrey-Bish) | Built the DataSage agent: the agent loop, check and fix tools, approval gate, validator, analysis, report and replay script. Built the evaluation: benchmark generator, scoring, approval oracle and baselines B1 and B2. Milestone 3 changes: small model as default, coverage check before answering, spelling merges. Browser app, Vercel hosting, CI and Docker. The four studies (scale and ablations, hard split, Auto mode, model comparison) and the no-regression check after M1 and M2. Assembled the Milestone 1 and 2 reports and made the poster. Set up the repo and reviewed and merged the team's PRs. | Agent [0246a25](https://github.com/shrey-Bish/cse598-group25-datasage/commit/0246a25e), evaluation [e54a845](https://github.com/shrey-Bish/cse598-group25-datasage/commit/e54a845c), M2 results [0b06910](https://github.com/shrey-Bish/cse598-group25-datasage/commit/0b069107); Milestone 3: [#7](https://github.com/shrey-Bish/cse598-group25-datasage/pull/7); app: [#10](https://github.com/shrey-Bish/cse598-group25-datasage/pull/10), [#11](https://github.com/shrey-Bish/cse598-group25-datasage/pull/11), [#12](https://github.com/shrey-Bish/cse598-group25-datasage/pull/12), [#13](https://github.com/shrey-Bish/cse598-group25-datasage/pull/13), [#14](https://github.com/shrey-Bish/cse598-group25-datasage/pull/14), [#15](https://github.com/shrey-Bish/cse598-group25-datasage/pull/15), [#16](https://github.com/shrey-Bish/cse598-group25-datasage/pull/16), [#17](https://github.com/shrey-Bish/cse598-group25-datasage/pull/17), [#18](https://github.com/shrey-Bish/cse598-group25-datasage/pull/18), [#19](https://github.com/shrey-Bish/cse598-group25-datasage/pull/19), [#30](https://github.com/shrey-Bish/cse598-group25-datasage/pull/30); studies: [#21](https://github.com/shrey-Bish/cse598-group25-datasage/pull/21), [#23](https://github.com/shrey-Bish/cse598-group25-datasage/pull/23), [#25](https://github.com/shrey-Bish/cse598-group25-datasage/pull/25), [#26](https://github.com/shrey-Bish/cse598-group25-datasage/pull/26), [#31](https://github.com/shrey-Bish/cse598-group25-datasage/pull/31); fixes: [#22](https://github.com/shrey-Bish/cse598-group25-datasage/pull/22), [#32](https://github.com/shrey-Bish/cse598-group25-datasage/pull/32), [#42](https://github.com/shrey-Bish/cse598-group25-datasage/pull/42); poster: [#27](https://github.com/shrey-Bish/cse598-group25-datasage/pull/27), [#28](https://github.com/shrey-Bish/cse598-group25-datasage/pull/28), [#33](https://github.com/shrey-Bish/cse598-group25-datasage/pull/33), [#34](https://github.com/shrey-Bish/cse598-group25-datasage/pull/34), [#49](https://github.com/shrey-Bish/cse598-group25-datasage/pull/49); reports: [docs/milestone1/](docs/milestone1/), [docs/milestone2/](docs/milestone2/); [docs/final/regression_check.md](docs/final/regression_check.md) |
+| Arsha Jindal | [@Arshajindal](https://github.com/Arshajindal) | Ran the stakeholder acceptance test (12 of 12 correct, no valid cell changed) and published the approval policy and approver so it can be rerun, with 60 offline policy tests. Collected the stakeholder's ratings of 10 DataSage reports. Checked every number on the final poster against its source and found two errors, fixed before submission. Added tests that the frozen results, demo replay and report view still match their code. Built a loader and view for DataSage run folders, and the Milestone 2 folder README. | Acceptance test: [#51](https://github.com/shrey-Bish/cse598-group25-datasage/pull/51), [#53](https://github.com/shrey-Bish/cse598-group25-datasage/pull/53), [docs/final/acceptance_test.md](docs/final/acceptance_test.md), [tests/test_acceptance_policy.py](tests/test_acceptance_policy.py); ratings: [#54](https://github.com/shrey-Bish/cse598-group25-datasage/pull/54), [docs/final/ratings.md](docs/final/ratings.md); poster check: [#47](https://github.com/shrey-Bish/cse598-group25-datasage/pull/47), [docs/final/checks/poster_verification.md](docs/final/checks/poster_verification.md); frozen-result tests: [#48](https://github.com/shrey-Bish/cse598-group25-datasage/pull/48), [tests/test_frozen_artifacts.py](tests/test_frozen_artifacts.py); report view: [#2](https://github.com/shrey-Bish/cse598-group25-datasage/pull/2); M2 README: [#1](https://github.com/shrey-Bish/cse598-group25-datasage/pull/1); [worklog](docs/team/arsha/WORKLOG.md) |
+| Ritik Agarwal | [@ritwiz06](https://github.com/ritwiz06) | Led communication with the stakeholder and wrote up the October 19 meeting, his October 28 written review and the November 20 review. Built cleaning recipes: a versioned recipe format with a column-schema fingerprint, built from a finished run and replayed on a new file with the same columns (`python -m datasage.recipes save` / `apply`). Wrote the item 7 design note and the first app scaffold. | Meeting notes: [#4](https://github.com/shrey-Bish/cse598-group25-datasage/pull/4), [#43](https://github.com/shrey-Bish/cse598-group25-datasage/pull/43), [#46](https://github.com/shrey-Bish/cse598-group25-datasage/pull/46), [docs/meetings/](docs/meetings/); recipes: [#5](https://github.com/shrey-Bish/cse598-group25-datasage/pull/5), [#44](https://github.com/shrey-Bish/cse598-group25-datasage/pull/44), [datasage/recipes.py](datasage/recipes.py), [tests/test_recipes.py](tests/test_recipes.py); design: [#3](https://github.com/shrey-Bish/cse598-group25-datasage/pull/3), [docs/design/item7_recipes_ui.md](docs/design/item7_recipes_ui.md); [worklog](docs/team/ritik/WORKLOG.md) |
+| Maulik Jadav | [@maulik-jadav](https://github.com/maulik-jadav) | Date handling (M1): clear dates and ISO timestamps are converted automatically, unreadable dates are blanked, and ambiguous ones such as 03/04/2026 wait for approval; every changed cell is logged and replayed. Refund rule (M2): the `allow_negative_quantities` rule, applied the same way in checks, range fixes, coverage, validation and replay. Checked the Milestone 2 results and the held-out failure traces. | Dates: [#38](https://github.com/shrey-Bish/cse598-group25-datasage/pull/38), [tests/test_dates.py](tests/test_dates.py); refunds: [#39](https://github.com/shrey-Bish/cse598-group25-datasage/pull/39), [tests/test_refunds.py](tests/test_refunds.py); M2 check: [#6](https://github.com/shrey-Bish/cse598-group25-datasage/pull/6), [docs/milestone2/results_check.md](docs/milestone2/results_check.md); [worklog](docs/team/maulik/WORKLOG.md) |
+| Vatsal Nirmal | [@vatsal-prog](https://github.com/vatsal-prog) | Ran the final system again on the hard split (V1): two more full runs, 40 of 40 both times, which confirmed the grouping fix. Tested DataSage on two real public files, Chicago food inspections and New York restaurant inspections (V2), with hand-checked answers; this found the "one inspection, several rows" limitation. | Repeated runs: [#35](https://github.com/shrey-Bish/cse598-group25-datasage/pull/35), [docs/final/repeated_runs.md](docs/final/repeated_runs.md), `eval/results/hard_rep3/`, `eval/results/hard_rep4/`; real files: [#36](https://github.com/shrey-Bish/cse598-group25-datasage/pull/36), [docs/final/real_files.md](docs/final/real_files.md), [eval/real/](eval/real/); [worklog](docs/team/vatsal/WORKLOG.md) |
 
-## Setup
+Team tasks and the poster-session plan: [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md).
+
+## Get started
 
 Python 3.11 or newer is required (pandas 3 does not support older versions).
 
@@ -109,31 +258,7 @@ The agent calls an OpenAI-compatible endpoint. We use ASU Research Computing
 Milestone 3, about 15 s per question) and `qwen3-235b-a22b-instruct-2507` (pass `--model` to use it).
 `.env` is ignored by git.
 
-## Rules files
-
-Rules JSON maps column names to constraints such as `min`, `max`, `allowed`, `format` and `formula`.
-For a quantity column, opt in to refunds with a JSON boolean:
-
-```json
-{
-  "Quantity": {"min": 1, "max": 100, "allow_negative_quantities": true},
-  "Price": {"min": 0}
-}
-```
-
-Negative quantities are then valid refunds: numeric checks and coverage do not flag them, and
-`exclude_where` preserves them instead of applying the quantity minimum. Keeping refunds requires
-no approval. Zero and positive values below `min`, values above `max`, and other columns' constraints
-are still checked. A bulk range fix that would change nothing returns immediately without approval.
-A refund row can still have other genuine problems; the setting does not disable other checks.
-
-The top-level shorthand `"allow_negative_quantities": true` applies only to columns named `Quantity`
-or `Qty` (case insensitive). A per-column setting overrides it, and can also mark a differently named
-quantity column. Omitting the key or setting it to `false` retains the original behavior. Only JSON
-`true` enables refunds; strings and numbers do not. Rules, not model-provided arguments, control this
-policy, and range-fix audit/replay records preserve the effective setting.
-
-## Run DataSage
+**Ask a question from the command line:**
 
 ```bash
 python -m datasage --input baseline/examples/messy_sales.csv \
@@ -157,7 +282,45 @@ modes: `--approve auto`, `--approve reject`, and `--approve tools --allow drop_d
 `report.md`, `cleaned.csv` (the original file is never changed), `replay.py` (plain pandas), and
 `trace.jsonl` (every tool call).
 
-### Date handling
+**Or use the browser app:**
+
+```bash
+python -m app.web.server          # then open http://127.0.0.1:8501
+```
+
+Pick a sample (sales with 8 or 1,208 rows, three monthly files, HR, inventory) or drop your own CSV or Excel
+file, type a question and press Run. With Docker: `docker build -t datasage .` then
+`docker run --rm -p 8501:8501 --env-file .env datasage`.
+
+<details>
+<summary><b>Rules files: how to describe valid data</b></summary>
+
+Rules JSON maps column names to constraints such as `min`, `max`, `allowed`, `format` and `formula`.
+For a quantity column, opt in to refunds with a JSON boolean:
+
+```json
+{
+  "Quantity": {"min": 1, "max": 100, "allow_negative_quantities": true},
+  "Price": {"min": 0}
+}
+```
+
+Negative quantities are then valid refunds: numeric checks and coverage do not flag them, and
+`exclude_where` preserves them instead of applying the quantity minimum. Keeping refunds requires
+no approval. Zero and positive values below `min`, values above `max`, and other columns' constraints
+are still checked. A bulk range fix that would change nothing returns immediately without approval.
+A refund row can still have other genuine problems; the setting does not disable other checks.
+
+The top-level shorthand `"allow_negative_quantities": true` applies only to columns named `Quantity`
+or `Qty` (case insensitive). A per-column setting overrides it, and can also mark a differently named
+quantity column. Omitting the key or setting it to `false` retains the original behavior. Only JSON
+`true` enables refunds; strings and numbers do not. Rules, not model-provided arguments, control this
+policy, and range-fix audit/replay records preserve the effective setting.
+
+</details>
+
+<details>
+<summary><b>Date handling</b></summary>
 
 `parse_dates` automatically converts clear dates and ISO timestamps (for example
 `2024-06-03T00:00:00.000` or `2024-06-03 14:05`) to `YYYY-MM-DD`, preserving the written calendar
@@ -169,11 +332,10 @@ Ambiguous numeric dates such as `03/04/2026` stay unchanged by default. A `parse
 `date_order: "dmy"` or `"mdy"` proposes an interpretation and requires approval (Auto mode also
 pauses for a person). DataSage does not infer the order from nearby dates or silently guess a locale.
 
-## Run DataSage in the browser
+</details>
 
-```bash
-python -m app.web.server          # then open http://127.0.0.1:8501
-```
+<details>
+<summary><b>Everything the browser app does</b></summary>
 
 Drop a CSV or Excel file (and optionally a JSON rules file), type a question and press Run, or pick one
 of the samples: Vyshanth's 8-row `messy_sales.csv`; `examples/large_sales.csv` (1,208 rows, about 50 planted
@@ -213,7 +375,10 @@ outputs go to `outputs/web/<run id>/`. Options: `--port`, `--model`, `--host` (d
 your machine can open it). An approval left unanswered for 10 minutes, or a run replaced by a new one,
 counts as rejected.
 
-### The hosted version (Vercel)
+</details>
+
+<details>
+<summary><b>The hosted version (Vercel)</b></summary>
 
 https://cse598-group25-datasage.vercel.app runs the same pages and agent from `app/web/hosted.py` (FastAPI).
 A serverless host keeps nothing between requests and may send each one to a different machine, so the
@@ -229,7 +394,23 @@ and other branches get preview deployments. Settings live in the Vercel project,
 `DATASAGE_APPROVAL_TIMEOUT`. `pyproject.toml` names the entry point and `.vercelignore` keeps `.env`,
 traces and other large folders out of the deployment.
 
+</details>
+
+<details>
+<summary><b>Run the stakeholder baseline on its own</b></summary>
+
+```bash
+cd baseline
+python run_baseline.py --input examples/messy_sales.csv --analysis revenue_by_category
+python smoke_test.py
+```
+
+</details>
+
 ## Reproduce the evaluation
+
+<details>
+<summary><b>Commands for every split, system, study and table</b></summary>
 
 ```bash
 python -m eval.generate --tables 10 --seed 7          # dev split: 20 sales + 20 penguin tasks
@@ -287,13 +468,56 @@ python -m eval.model_study aggregate               # -> eval/results/study_model
 python -m eval.model_study_doc                     # fills docs/final/findings_models.md from the results
 ```
 
-## Run the stakeholder baseline on its own
+</details>
 
-```bash
-cd baseline
-python run_baseline.py --input examples/messy_sales.csv --analysis revenue_by_category
-python smoke_test.py
+## External code, models, data and services
+
+| What | Used for |
+|---|---|
+| Stakeholder baseline, [VB914/DataSage](https://github.com/VB914/DataSage) at commit 4b1df80 | Baseline B0; copied unchanged into `baseline/` |
+| `qwen3-30b-a3b-instruct-2507` (default) and `qwen3-235b-a22b-instruct-2507` on ASU Research Computing's OpenAI-compatible API | The planner model; B2 uses the 235B model. The model comparison also used the other chat models on the same API |
+| Palmer Penguins (CC0), `eval/sources/` | Clean base for the penguin benchmark tables |
+| City of Chicago Food Inspections; NYC DOHMH Restaurant Inspection Results | The two real-file tests (`eval/real/`, sources and terms in each `SOURCE.md`) |
+| pandas, openpyxl, openai, pydantic, python-dotenv, FastAPI, uvicorn (`requirements.txt`); Streamlit for the optional report view (`requirements-ui.txt`) | Libraries |
+| Vercel; GitHub Actions | Hosting the browser app; running the tests on every pull request |
+| ReAct (Yao et al., 2023) | The reason-and-act loop the agent follows |
+
+The sales tables, the demo tables (`examples/`) and the stakeholder's two acceptance-test files are synthetic.
+
+## Repository layout and documents
+
+<details>
+<summary><b>Folder layout</b></summary>
+
+```text
+app/web/      the browser app (python -m app.web.server)
+datasage/     the agent: session state, profiler, checks, fixes, approval gate, validator,
+              analysis, tool schemas and dispatcher, agent loop, report and replay script
+baselines/    B0 (stakeholder baseline wrapper), B1 (fixed cleaning script), B2 (single model call),
+              and the DataSage runner used by the evaluation
+baseline/     the stakeholder's rule-based baseline, copied unchanged from VB914/DataSage (commit 4b1df80)
+eval/         benchmark generator, scoring, approval oracle, evaluation runner, results
+  sources/    public source data (Palmer Penguins, CC0) and its license note
+  datasets/   generated tables: messy.csv, clean.csv, reference.csv, planted.json, rules.json, tasks.json
+  results/    one JSON per task per system, traces, and summary.md / summary.csv
+examples/     rules file for the stakeholder's messy_sales.csv, and a 1,208-row demo table with its generator
+scripts/      smoke_e2e.py, an end-to-end check of the browser app with the real model
+tests/        unit tests for the deterministic parts (no model calls)
+docs/         reports, findings, meeting notes and team worklogs (see Documents below)
 ```
+
+</details>
+
+| What | Where |
+|---|---|
+| Milestone 1 (discovery) and Milestone 2 (working system) reports | [docs/milestone1/](docs/milestone1/), [docs/milestone2/](docs/milestone2/) |
+| Final poster (PDF and source) | [docs/final/poster/](docs/final/poster/) |
+| Acceptance test and stakeholder ratings | [docs/final/acceptance_test.md](docs/final/acceptance_test.md), [docs/final/ratings.md](docs/final/ratings.md) |
+| Studies: scale and ablations, hard split, Auto mode, model comparison | [docs/final/](docs/final/) (`findings_*.md`) |
+| Team checks: repeated runs, real messy files, regression run, poster check | [docs/final/](docs/final/) (`repeated_runs.md`, `real_files.md`, `regression_check.md`, `checks/`) |
+| Recorded demo run (30B model) | [docs/final/demo/](docs/final/demo/) |
+| Stakeholder meeting notes | [docs/meetings/](docs/meetings/) |
+| Team tasks and each member's worklog | [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md), [docs/team/](docs/team/) |
 
 ## Team workflow
 
@@ -302,3 +526,4 @@ python smoke_test.py
 - Never commit API keys. Put them in a local `.env` file, which git already ignores.
 - Keep any stakeholder data that is not public out of this repository. The two fictional files in
   `docs/final/checks/acceptance/` are published as synthetic examples with the stakeholder's permission.
+

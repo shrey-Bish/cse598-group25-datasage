@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" role="img" aria-label="DataSage: an agent that checks, fixes and asks before it answers">
+<title>DataSage: an agent that checks, fixes and asks before it answers</title>
+<style>
+text { font-family: 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif; }
+.mono { font-family: 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.cond { font-family: 'IBM Plex Sans Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
+.muted { fill: #4f565e; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+.type { animation: type 12s steps(60, end) infinite; }
+@keyframes type { 0% { width: 0; } 22%, 100% { width: 760px; } }
+.caret { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* each flagged cell: amber while flagged, green once fixed (base state = fixed) */
+.fixA { animation: fixA 12s infinite; }
+@keyframes fixA { 0%, 30% { fill: #ffecc9; } 34%, 100% { fill: #dcf7e1; } }
+.oldA { opacity: 0; animation: old 12s infinite; }
+.newA { animation: new 12s infinite; }
+@keyframes old { 0%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes new { 0%, 30% { opacity: 0; } 34%, 100% { opacity: 1; } }
+.ask1 { opacity: 0; animation: ask1 12s infinite; }
+@keyframes ask1 { 0%, 38% { opacity: 0; } 41%, 52% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.row1 { opacity: .28; animation: row1 12s infinite; }
+@keyframes row1 { 0%, 53% { opacity: 1; } 58%, 100% { opacity: .28; } }
+.strike1 { animation: strike1 12s infinite; }
+@keyframes strike1 { 0%, 53% { opacity: 0; } 56%, 100% { opacity: 1; } }
+.ask2 { opacity: 0; animation: ask2 12s infinite; }
+@keyframes ask2 { 0%, 60% { opacity: 0; } 63%, 74% { opacity: 1; } 77%, 100% { opacity: 0; } }
+.row2 { opacity: .28; animation: row2 12s infinite; }
+@keyframes row2 { 0%, 75% { opacity: 1; } 80%, 100% { opacity: .28; } }
+.strike2 { animation: strike2 12s infinite; }
+@keyframes strike2 { 0%, 75% { opacity: 0; } 78%, 100% { opacity: 1; } }
+.answer { animation: answer 12s infinite; }
+@keyframes answer { 0%, 82% { opacity: 0; transform: translateY(6px); } 87%, 100% { opacity: 1; transform: none; } }
+</style>
+<rect x="1" y="1" width="958" height="328" rx="10" fill="#fff" stroke="#b9bec4"/>
+<rect x="1" y="1" width="958" height="40" rx="10" fill="#e8ebef"/><rect x="1" y="30" width="958" height="11" fill="#e8ebef"/><line x1="1" y1="41" x2="959" y2="41" stroke="#b9bec4"/>
+<rect x="12" y="9" width="44" height="23" rx="3" fill="#fff" stroke="#b9bec4"/><text x="34" y="25" text-anchor="middle" class="mono" font-size="13">A1</text><text x="72" y="26" class="mono muted" font-size="14" font-style="italic">fx</text>
+<defs><clipPath id="typeclip"><rect class="type" x="96" y="8" width="760" height="26"/></clipPath></defs>
+<g clip-path="url(#typeclip)"><text x="98" y="26" class="mono" font-size="13.5" fill="#006925">=DATASAGE("messy_sales.csv", "What was total revenue by category?", ask_first=TRUE)</text></g>
+<rect x="1" y="41" width="958" height="22" fill="#e8ebef"/>
+<line x1="40" y1="41" x2="40" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="78.0" y="56" text-anchor="middle" class="mono muted" font-size="11">A</text>
+<line x1="116" y1="41" x2="116" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="154.0" y="56" text-anchor="middle" class="mono muted" font-size="11">B</text>
+<line x1="192" y1="41" x2="192" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="230.0" y="56" text-anchor="middle" class="mono muted" font-size="11">C</text>
+<line x1="268" y1="41" x2="268" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="306.0" y="56" text-anchor="middle" class="mono muted" font-size="11">D</text>
+<line x1="344" y1="41" x2="344" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="382.0" y="56" text-anchor="middle" class="mono muted" font-size="11">E</text>
+<line x1="420" y1="41" x2="420" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="458.0" y="56" text-anchor="middle" class="mono muted" font-size="11">F</text>
+<line x1="496" y1="41" x2="496" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="534.0" y="56" text-anchor="middle" class="mono muted" font-size="11">G</text>
+<line x1="572" y1="41" x2="572" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="610.0" y="56" text-anchor="middle" class="mono muted" font-size="11">H</text>
+<line x1="648" y1="41" x2="648" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="686.0" y="56" text-anchor="middle" class="mono muted" font-size="11">I</text>
+<line x1="724" y1="41" x2="724" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="762.0" y="56" text-anchor="middle" class="mono muted" font-size="11">J</text>
+<line x1="800" y1="41" x2="800" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="838.0" y="56" text-anchor="middle" class="mono muted" font-size="11">K</text>
+<line x1="876" y1="41" x2="876" y2="296" stroke="#caced3" stroke-width="0.6"/><text x="914.0" y="56" text-anchor="middle" class="mono muted" font-size="11">L</text>
+<line x1="1" y1="63" x2="959" y2="63" stroke="#caced3" stroke-width="0.6"/><text x="20" y="80" text-anchor="middle" class="mono muted" font-size="11">1</text>
+<line x1="1" y1="89" x2="959" y2="89" stroke="#caced3" stroke-width="0.6"/><text x="20" y="106" text-anchor="middle" class="mono muted" font-size="11">2</text>
+<line x1="1" y1="115" x2="959" y2="115" stroke="#caced3" stroke-width="0.6"/><text x="20" y="132" text-anchor="middle" class="mono muted" font-size="11">3</text>
+<line x1="1" y1="141" x2="959" y2="141" stroke="#caced3" stroke-width="0.6"/><text x="20" y="158" text-anchor="middle" class="mono muted" font-size="11">4</text>
+<line x1="1" y1="167" x2="959" y2="167" stroke="#caced3" stroke-width="0.6"/><text x="20" y="184" text-anchor="middle" class="mono muted" font-size="11">5</text>
+<line x1="1" y1="193" x2="959" y2="193" stroke="#caced3" stroke-width="0.6"/><text x="20" y="210" text-anchor="middle" class="mono muted" font-size="11">6</text>
+<line x1="1" y1="219" x2="959" y2="219" stroke="#caced3" stroke-width="0.6"/><text x="20" y="236" text-anchor="middle" class="mono muted" font-size="11">7</text>
+<line x1="1" y1="245" x2="959" y2="245" stroke="#caced3" stroke-width="0.6"/><text x="20" y="262" text-anchor="middle" class="mono muted" font-size="11">8</text>
+<line x1="1" y1="271" x2="959" y2="271" stroke="#caced3" stroke-width="0.6"/><text x="20" y="288" text-anchor="middle" class="mono muted" font-size="11">9</text>
+<rect x="1" y="63" width="39" height="233" fill="#e8ebef" opacity=".7"/>
+<rect x="40" y="63" width="76" height="26" fill="none" stroke="#006925" stroke-width="2.5"/>
+<text x="58" y="152" class="cond" font-size="72" font-weight="700" letter-spacing="-1">DataSage</text>
+<text x="60" y="188" font-size="19" font-weight="600">An agent that checks, fixes and asks</text><text x="60" y="212" font-size="19" font-weight="600">before it answers.</text>
+<text x="60" y="246" class="mono muted" font-size="12.5">CSE 598 Agentic AI · Fall 2026 · Group 25</text><text x="60" y="266" class="mono muted" font-size="12.5">Arizona State University</text>
+<rect x="452" y="86" width="70" height="27" fill="#12171b"/><text x="462" y="104" class="mono" font-size="13" fill="#fff" style="fill:#fff">Order</text>
+<rect x="522" y="86" width="132" height="27" fill="#12171b"/><text x="532" y="104" class="mono" font-size="13" fill="#fff" style="fill:#fff">Category</text>
+<rect x="654" y="86" width="70" height="27" fill="#12171b"/><text x="664" y="104" class="mono" font-size="13" fill="#fff" style="fill:#fff">Qty</text>
+<g>
+<rect x="452" y="113" width="272" height="27" fill="#fff" stroke="#caced3"/>
+<text x="462" y="131" class="mono" font-size="13">1001</text>
+<text x="532" y="131" class="mono" font-size="13">Electronics</text>
+<text x="664" y="131" class="mono" font-size="13">2</text>
+</g>
+<g>
+<rect x="452" y="140" width="272" height="27" fill="#fff" stroke="#caced3"/>
+<text x="462" y="158" class="mono" font-size="13">1002</text>
+<rect class="fixA" x="522" y="140" width="132" height="27" fill="#dcf7e1"/>
+<text class="oldA mono" x="532" y="158" font-size="13" fill="#723f00">electronics</text>
+<text class="newA mono" x="532" y="158" font-size="13" fill="#006925">Electronics</text>
+<text x="664" y="158" class="mono" font-size="13">5</text>
+</g>
+<g>
+<rect x="452" y="167" width="272" height="27" fill="#fff" stroke="#caced3"/>
+<text x="462" y="185" class="mono" font-size="13">1004</text>
+<text x="532" y="185" class="mono" font-size="13">Accessories</text>
+<text x="664" y="185" class="mono" font-size="13">2</text>
+</g>
+<g class="row1">
+<rect x="452" y="194" width="272" height="27" fill="#fff" stroke="#caced3"/>
+<text x="462" y="212" class="mono" font-size="13">1004</text>
+<text x="532" y="212" class="mono" font-size="13">Accessories</text>
+<text x="664" y="212" class="mono" font-size="13">2</text>
+</g>
+<line class="strike1" x1="456" y1="207.5" x2="720" y2="207.5" stroke="#af2b25" stroke-width="1.6"/>
+<g class="ask1"><rect x="732" y="196" width="200" height="23" rx="11.5" fill="#ffecc9" stroke="#723f00"/><text x="744" y="212" class="mono" font-size="12" fill="#723f00">duplicate · remove?</text><rect x="898" y="198.5" width="28" height="18" rx="9" fill="#006925"/><text x="912" y="211.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="fill:#fff">yes</text></g>
+<g class="row2">
+<rect x="452" y="221" width="272" height="27" fill="#fff" stroke="#caced3"/>
+<text x="462" y="239" class="mono" font-size="13">1006</text>
+<text x="532" y="239" class="mono" font-size="13">Electronics</text>
+<rect x="654" y="221" width="70" height="27" fill="#ffecc9"/>
+<text x="664" y="239" class="mono" font-size="13" fill="#af2b25">-1</text>
+</g>
+<line class="strike2" x1="456" y1="234.5" x2="720" y2="234.5" stroke="#af2b25" stroke-width="1.6"/>
+<g class="ask2"><rect x="732" y="223" width="200" height="23" rx="11.5" fill="#ffecc9" stroke="#723f00"/><text x="744" y="239" class="mono" font-size="12" fill="#723f00">qty &lt; 1 · drop row?</text><rect x="898" y="225.5" width="28" height="18" rx="9" fill="#006925"/><text x="912" y="238.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="fill:#fff">yes</text></g>
+<g class="answer"><text x="452" y="272" class="mono" font-size="13.5" fill="#006925">&#8594; Electronics 2,245 · Accessories 830</text></g>
+<rect x="1" y="296" width="958" height="33" rx="10" fill="#e8ebef"/><rect x="1" y="296" width="958" height="10" fill="#e8ebef"/><line x1="1" y1="296" x2="959" y2="296" stroke="#b9bec4"/>
+<rect x="50" y="296" width="146" height="25" fill="#e8ebef" stroke="#b9bec4"/>
+<text x="63" y="313" class="mono" font-size="12" fill="#4f565e">messy_sales.csv</text>
+<rect x="196" y="296" width="114" height="25" fill="#fff" stroke="#b9bec4"/>
+<rect x="196" y="318" width="114" height="3" fill="#006925"/>
+<text x="209" y="313" class="mono" font-size="12" >cleaned.csv</text>
+<rect x="310" y="296" width="98" height="25" fill="#e8ebef" stroke="#b9bec4"/>
+<text x="323" y="313" class="mono" font-size="12" fill="#4f565e">report.md</text>
+<rect x="408" y="296" width="98" height="25" fill="#e8ebef" stroke="#b9bec4"/>
+<text x="421" y="313" class="mono" font-size="12" fill="#4f565e">replay.py</text>
+<text x="942" y="313" text-anchor="end" class="mono muted" font-size="11.5">Ready · 0 valid cells damaged</text>
+</svg>

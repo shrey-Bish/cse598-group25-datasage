@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="980" height="250" role="img" aria-label="How DataSage works: input, planner, approval gate, tools and validator, coverage check, output">
+<title>How DataSage works: input, planner, approval gate, tools and validator, coverage check, output</title>
+<style>
+text { font-family: 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif; }
+.mono { font-family: 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.cond { font-family: 'IBM Plex Sans Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
+.muted { fill: #4f565e; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+.cursor { animation: move 9s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes move {
+  0%, 8% { transform: translateX(0); }
+  14%, 22% { transform: translateX(162px); }
+  28%, 36% { transform: translateX(324px); }
+  42%, 50% { transform: translateX(486px); }
+  56%, 64% { transform: translateX(648px); }
+  76%, 100% { transform: translateX(810px); }
+}
+.pulse { animation: pulse 9s infinite; }
+@keyframes pulse { 0%, 27% { opacity: 0; } 30%, 36% { opacity: 1; } 40%, 100% { opacity: 0; } }
+.dot { offset-path: path('M 733.0 150 V 188 H 247.0 V 154'); offset-rotate: 0deg;
+        opacity: 0; animation: dot 9s linear infinite; }
+@keyframes dot { 0%, 64% { offset-distance: 0%; opacity: 0; } 65% { opacity: 1; } 74% { offset-distance: 100%; opacity: 1; } 75%, 100% { offset-distance: 100%; opacity: 0; } }
+</style>
+<rect x="1" y="1" width="978" height="248" rx="10" fill="#fff" stroke="#b9bec4"/>
+<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#4f565e"/></marker></defs>
+<rect x="16" y="30" width="138" height="120" rx="4" fill="#fff" stroke="#b9bec4"/>
+<rect x="16" y="30" width="138" height="24" rx="4" fill="#e8ebef"/><line x1="16" y1="54" x2="154" y2="54" stroke="#b9bec4" stroke-width="0.8"/>
+<text x="26" y="46" class="mono" font-size="10.5" fill="#4f565e">INPUT</text>
+<text x="26" y="82" class="cond" font-size="18" font-weight="700">File + question</text>
+<text x="26" y="108" font-size="12.5" class="muted">CSV or Excel + a</text><text x="26" y="125" font-size="12.5" class="muted">question</text>
+<line x1="157" y1="90.0" x2="175" y2="90.0" stroke="#4f565e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="178" y="30" width="138" height="120" rx="4" fill="#fff" stroke="#b9bec4"/>
+<rect x="178" y="30" width="138" height="24" rx="4" fill="#e8ebef"/><line x1="178" y1="54" x2="316" y2="54" stroke="#b9bec4" stroke-width="0.8"/>
+<text x="188" y="46" class="mono" font-size="10.5" fill="#4f565e">PLANNER · LLM</text>
+<text x="188" y="82" class="cond" font-size="18" font-weight="700">Pick next step</text>
+<text x="188" y="108" font-size="12.5" class="muted">LLM picks a check</text><text x="188" y="125" font-size="12.5" class="muted">or fix (tool call)</text>
+<line x1="319" y1="90.0" x2="337" y2="90.0" stroke="#4f565e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="340" y="30" width="138" height="120" rx="4" fill="#ffecc9" stroke="#723f00"/>
+<rect x="340" y="30" width="138" height="24" rx="4" fill="#ffecc9"/><line x1="340" y1="54" x2="478" y2="54" stroke="#723f00" stroke-width="0.8"/>
+<text x="350" y="46" class="mono" font-size="10.5" fill="#723f00">APPROVAL GATE</text>
+<text x="350" y="82" class="cond" font-size="18" font-weight="700">Ask the user</text>
+<text x="350" y="108" font-size="12.5" class="muted">risky fixes need</text><text x="350" y="125" font-size="12.5" class="muted">a yes</text>
+<line x1="481" y1="90.0" x2="499" y2="90.0" stroke="#4f565e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="502" y="30" width="138" height="120" rx="4" fill="#fff" stroke="#b9bec4"/>
+<rect x="502" y="30" width="138" height="24" rx="4" fill="#e8ebef"/><line x1="502" y1="54" x2="640" y2="54" stroke="#b9bec4" stroke-width="0.8"/>
+<text x="512" y="46" class="mono" font-size="10.5" fill="#4f565e">TOOLS</text>
+<text x="512" y="82" class="cond" font-size="18" font-weight="700">Apply + validate</text>
+<text x="512" y="108" font-size="12.5" class="muted">pandas runs it,</text><text x="512" y="125" font-size="12.5" class="muted">validator checks it</text>
+<line x1="643" y1="90.0" x2="661" y2="90.0" stroke="#4f565e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="664" y="30" width="138" height="120" rx="4" fill="#fff" stroke="#b9bec4"/>
+<rect x="664" y="30" width="138" height="24" rx="4" fill="#e8ebef"/><line x1="664" y1="54" x2="802" y2="54" stroke="#b9bec4" stroke-width="0.8"/>
+<text x="674" y="46" class="mono" font-size="10.5" fill="#4f565e">CHECK</text>
+<text x="674" y="82" class="cond" font-size="18" font-weight="700">Coverage check</text>
+<text x="674" y="108" font-size="12.5" class="muted">every needed column</text><text x="674" y="125" font-size="12.5" class="muted">checked?</text>
+<line x1="805" y1="90.0" x2="823" y2="90.0" stroke="#4f565e" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="826" y="30" width="138" height="120" rx="4" fill="#dcf7e1" stroke="#006925"/>
+<rect x="826" y="30" width="138" height="24" rx="4" fill="#dcf7e1"/><line x1="826" y1="54" x2="964" y2="54" stroke="#006925" stroke-width="0.8"/>
+<text x="836" y="46" class="mono" font-size="10.5" fill="#006925">OUTPUT</text>
+<text x="836" y="82" class="cond" font-size="18" font-weight="700">Answer + report</text>
+<text x="836" y="108" font-size="12.5" class="muted">answer + log of</text><text x="836" y="125" font-size="12.5" class="muted">every change</text>
+<path d="M 733.0 152 V 188 H 247.0 V 156" fill="none" stroke="#4f565e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<rect x="372.0" y="177" width="236" height="22" fill="#fff"/><text x="490.0" y="192" text-anchor="middle" class="mono muted" font-size="12">not covered &#8594; next step</text>
+<rect class="pulse" x="335" y="25" width="148" height="130" rx="7" fill="none" stroke="#723f00" stroke-width="2" opacity="0"/>
+<rect class="cursor" x="14" y="28" width="142" height="124" rx="5" fill="none" stroke="#006925" stroke-width="3"/>
+<circle class="dot" r="5" fill="#006925"/>
+<text x="964" y="236" text-anchor="end" class="mono muted" font-size="11.5">the loop repeats until every column the question uses has been checked</text>
+</svg>
