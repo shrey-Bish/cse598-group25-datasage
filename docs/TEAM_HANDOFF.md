@@ -1,18 +1,42 @@
 # Team handoff: final stretch
 
-For: Arsha, Ritik, Maulik and Vatsal. Last updated November 23, 2026.
+For: Arsha, Ritik, Maulik and Vatsal. Last updated December 1, 2026.
 
 Milestone 2 is submitted, items 1 and 2 of Section 6 are merged (PR #7), and the browser app for the demo
 (item 7's page) is done (PRs #10 to #19). All four research studies have landed (PRs #21 to #26). The rest of the work is split below. Individual grades draw on commit
 and PR authorship, so **each task should end in its own merged PR** under your own GitHub account.
 
-**All teammate tasks are done (November 23).** What is left (done tasks are removed from this doc; they are in
-git history and `docs/final/`):
+**All teammate tasks are done (November 23). There is no final written report:** the final rubric
+(December 1) grades the poster session and this repository. What is left:
 
-| Task | Status |
-|---|---|
-| Demo Day plan (Shrey) | `docs/final/demo_script.md`, by Nov 30 |
-| Final report (Shrey assembles) | Each of you writes the paragraph for your own tasks when Shrey asks |
+| Task | Who | When |
+|---|---|---|
+| Pick up the printed poster at Brickyard 501 | Anyone | Dec 1, 1:30 to 6:00 PM, or Dec 2, 10:00 AM to 1:00 PM |
+| Check your row in the README's contribution table; tell Shrey if anything is missing or wrong, including work done outside GitHub | Everyone | Before Dec 2 |
+| Prepare to explain your own part in technical detail (see below) | Everyone | Before Dec 2 |
+| Demo walk-through and backup recording | Shrey | Before Dec 2 |
+| Poster session: sign in, present, answer questions | Everyone, in person | **Dec 2, 1:30 to 2:45 PM, Physical Science H 151** |
+
+**How the final grade works** (rubric, Dec 1): project quality 60 (problem and stakeholder 5, system 20,
+evaluation 20, failure analysis 5, repository 10), poster and group walk-through 15, and two parts scored for
+each student on their own: **your explanation, Q&A and participation (10)** and **your GitHub contribution
+(15)**, judged from your row in the README's contribution table and the PRs and files it links. The TAs visit
+each poster and ask each of us about our own work, so be ready to say what you built, how it works, how it
+fits the whole system, and its results and limits. "Understanding beyond a memorized poster explanation" is
+part of the score. Each student gets two voting stickers (not for our own group); the Best Poster Award adds 3
+points to each winning member's course grade.
+
+**Your own part, in one line each** (expand from your PRs and worklog):
+
+- **Arsha:** the acceptance test (12/12, policy and approver), the stakeholder ratings (5.0 / 4.4 / 4.6) and
+  the poster check.
+- **Ritik:** the stakeholder meetings and notes, and cleaning recipes (save a run's fixes, replay them on a new
+  file).
+- **Maulik:** date handling (convert clear dates, blank unreadable ones, ask on ambiguous ones) and the refund
+  rule.
+- **Vatsal:** the repeated hard-split runs (40/40 twice) and the two real city inspection files, including the
+  counting limitation they found.
+- **Shrey:** the agent, the evaluation and baselines, the app and the four studies.
 
 **Done on November 23:** the poster is submitted on Canvas. Arsha's check (A3, PR #47) found two claims
 that did not match the results; both were fixed in PR #49 before submitting ("Across 32 models … a median
@@ -27,13 +51,13 @@ ratings (A1, PR #54, `docs/final/ratings.md`): correctness 5.0, clarity 4.4, tru
 The team proposed the scores and he confirmed them without changes. He also allowed his two fictional files to
 stay in the repo as synthetic examples (`docs/final/checks/acceptance/`).
 
-- **For the final report (found by A1):** a report's summary can misdescribe a rejected fix even when the
+- **Known limitation (found by A1):** a report's summary can misdescribe a rejected fix even when the
   answer is right (S5); the change log itself is accurate.
 
-**For the final report (found by V2, `docs/final/real_files.md`):**
+**Known limitation (found by V2, `docs/final/real_files.md`):**
 
 - **One inspection, several rows.** On the NYC file one inspection is one row per violation, and the agent
-  counted rows, not inspections (mean scores too high). This is a known limitation for the final report,
+  counted rows, not inspections (mean scores too high). This is a known limitation to mention when asked,
   not a task: DataSage has no "count distinct" step.
 
 **New since the November 16 version of this doc (please skim before starting):**
@@ -78,9 +102,8 @@ stay in the repo as synthetic examples (`docs/final/checks/acceptance/`).
 | Nov 16 to 20 | Vyshanth rates 10 DataSage reports (ratings week) |
 | **Nov 20, 2:00 PM MST, Zoom** | Review with Vyshanth |
 | ~~Nov 23, 2:00 PM~~ | Poster PDF submitted on Canvas (Nov 23, after the fixes in PR #49) |
-| Nov 27 | All code PRs open, so there is time to merge and re-run before the final report |
-| **Dec 2, class time** | Poster session in person. Everyone attends |
-| TBD (check Canvas) | Final report |
+| Dec 1, 1:30 to 6:00 PM, or Dec 2, 10:00 AM to 1:00 PM | Poster pickup, Brickyard 501 |
+| **Dec 2, 1:30 to 2:45 PM** | Poster session in person, Physical Science H 151. Everyone signs in |
 
 ## Where things stand
 
@@ -137,7 +160,7 @@ No open tasks: V1 (PR #35) and V2 (PR #36) are done.
 
 ### Shrey
 
-Owns the browser app (`app/web/`), the research studies (`docs/final/findings_*.md`), and the Demo Day plan (a 3-minute walk-through for the poster session plus a backup screen recording, in `docs/final/demo_script.md`, by Nov 30). Also reviews and merges every PR and assembles the final report. Each of you writes the final-report paragraph for your own tasks.
+Owns the browser app (`app/web/`), the research studies (`docs/final/findings_*.md`), and the demo walk-through for the poster session (a 3-minute live run plus a backup screen recording). Also reviews and merges every PR.
 
 ## Setup (about 5 minutes)
 
