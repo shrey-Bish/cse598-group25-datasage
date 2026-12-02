@@ -246,8 +246,6 @@ show it. Each member also keeps a worklog in [docs/team/](docs/team/).
 | Maulik Jadav | [@maulik-jadav](https://github.com/maulik-jadav) | Date handling (M1): clear dates and ISO timestamps are converted automatically, unreadable dates are blanked, and ambiguous ones such as 03/04/2026 wait for approval; every changed cell is logged and replayed. Refund rule (M2): the `allow_negative_quantities` rule, applied the same way in checks, range fixes, coverage, validation and replay. Checked the Milestone 2 results and the held-out failure traces. | Dates: [#38](https://github.com/shrey-Bish/cse598-group25-datasage/pull/38), [tests/test_dates.py](tests/test_dates.py); refunds: [#39](https://github.com/shrey-Bish/cse598-group25-datasage/pull/39), [tests/test_refunds.py](tests/test_refunds.py); M2 check: [#6](https://github.com/shrey-Bish/cse598-group25-datasage/pull/6), [docs/milestone2/results_check.md](docs/milestone2/results_check.md); [worklog](docs/team/maulik/WORKLOG.md) |
 | Vatsal Nirmal | [@vatsal-prog](https://github.com/vatsal-prog) | Ran the final system again on the hard split (V1): two more full runs, 40 of 40 both times, which confirmed the grouping fix. Tested DataSage on two real public files, Chicago food inspections and New York restaurant inspections (V2), with hand-checked answers; this found the "one inspection, several rows" limitation. | Repeated runs: [#35](https://github.com/shrey-Bish/cse598-group25-datasage/pull/35), [docs/final/repeated_runs.md](docs/final/repeated_runs.md), `eval/results/hard_rep3/`, `eval/results/hard_rep4/`; real files: [#36](https://github.com/shrey-Bish/cse598-group25-datasage/pull/36), [docs/final/real_files.md](docs/final/real_files.md), [eval/real/](eval/real/); [worklog](docs/team/vatsal/WORKLOG.md) |
 
-Team tasks and the poster-session plan: [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md).
-
 ## Get started
 
 Python 3.11 or newer is required (pandas 3 does not support older versions).
@@ -530,7 +528,7 @@ docs/         reports, findings, meeting notes and team worklogs (see Documents 
 | Team checks: repeated runs, real messy files, regression run, poster check | [docs/final/](docs/final/) (`repeated_runs.md`, `real_files.md`, `regression_check.md`, `checks/`) |
 | Recorded demo run (30B model) | [docs/final/demo/](docs/final/demo/) |
 | Stakeholder meeting notes | [docs/meetings/](docs/meetings/) |
-| Team tasks and each member's worklog | [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md), [docs/team/](docs/team/) |
+| Each member's worklog | [docs/team/](docs/team/) |
 
 ## Team workflow
 
