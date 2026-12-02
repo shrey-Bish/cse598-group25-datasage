@@ -6,7 +6,7 @@ Repository revision checked: `234f04b0af08eb3e19953904e3d89a22c0a7fc15`
 
 ## Scope and conclusion
 
-Completed the Milestone 2 results-check task in [TEAM_HANDOFF.md](../TEAM_HANDOFF.md):
+Completed the Milestone 2 results-check task in the team handoff (since removed from the repo):
 regenerated the summaries, checked report Tables 6 to 8, reran B1 in a separate
 directory, and read all four failed large-model-with-exclusion-rule sales held-out
 traces. The numerical results match. The traces support the report's failure
